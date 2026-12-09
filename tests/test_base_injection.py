@@ -1597,6 +1597,30 @@ class TestFunctionCalls:
 
         assert result == "Injected Value"
 
+    async def test_fail_call_class(self, make_injector: InjectorFactory) -> None:
+        services = ServiceCollection()
+
+        class DependencyService: ...
+
+        class UserService:
+            def __init__(self, dep_service: DependencyService) -> None:
+                self.dep_service = dep_service
+
+        services.add_singleton(DependencyService)
+
+        async with make_injector(services) as injector:
+            with pytest.raises(TypeError, match=r"not the class '.*<locals>\.UserService'"):
+                await injector.call(UserService)
+
+    async def test_fail_call_wrapped_class(self, make_injector: InjectorFactory) -> None:
+        services = ServiceCollection()
+
+        class UserService: ...
+
+        async with make_injector(services) as injector:
+            with pytest.raises(TypeError, match="not the class"):
+                await injector.call(wrap_func(UserService))
+
 
 class TestGeneratorResolvers:
     async def test_inject_yield_resolver(self, make_injector: InjectorFactory) -> None:

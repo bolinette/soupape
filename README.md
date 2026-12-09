@@ -117,34 +117,9 @@ The same registrations run on a `SyncInjector`, as long as no service requires a
 - **Generic services** — generic services are registered and resolved by specialization.
   `Repository[User]` and `Repository[Order]` are two different services.
 - **Registration helpers** — the `@injectable` decorators will register your services from a cache.
-- **Errors** — every failure raises a `SoupapeError` with its own error code.
-  Unknown services, missing type hints, captive dependencies and circular dependencies are all detected before any instance is created.
+- **Early validation** — unknown services, missing type hints, captive and circular dependencies are detected before any instance is created.
 
 Soupape is fully typed and checked in Pyright's strict mode.
-
-## Reference
-
-### Errors
-
-All errors derive from `soupape.errors.SoupapeError`, and carry a dotted `code` alongside their message.
-
-| Error                                  | Code                                            | Raised when                                                          |
-| -------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------- |
-| `ServiceNotFoundError`                 | `soupape.service.not_found`                     | No registered service matches an interface                           |
-| `AmbiguousServiceMatchError`           | `soupape.service.ambiguous_match`               | More than one service matches an interface                           |
-| `ServiceAlreadyRegisteredError`        | `soupape.service.already_registered`            | An interface is registered twice                                     |
-| `MissingTypeHintError`                 | `soupape.type_hint.missing`                     | A parameter to inject has no type hint                               |
-| `UnresolvedAnyTypeError`               | `soupape.type.unresolved_any`                   | An instance would be stored under a type still holding `Any`         |
-| `ScopedServiceNotAvailableError`       | `soupape.scoped_service.not_available`          | A scoped service is required from the root injector                  |
-| `CaptiveDependencyError`               | `soupape.dependency.captive`                    | A singleton depends on a scoped service                              |
-| `CircularDependencyError`              | `soupape.dependency.circular`                   | Services depend on each other in a cycle                             |
-| `CallerContextNotAvailableError`       | `soupape.caller_context.not_available`          | A service reading its caller was required directly                   |
-| `AsyncInSyncInjectorError`             | `soupape.injector.async_in_sync`                | A synchronous injector meets an asynchronous resolver                |
-| `AsyncContextManagerInSyncInjectorError` | `soupape.injector.async_context_manager_in_sync` | A synchronous injector meets an async context manager              |
-| `IncompatibleInterfaceError`           | `soupape.interface.incompatible`                | An implementation does not satisfy the interface it is registered on |
-| `MissingInterfaceError`                | `soupape.interface.missing`                     | A resolver has no return type hint and no required type              |
-| `InvalidResolverReturnHintError`       | `soupape.resolver.invalid_return_hint`          | A generator resolver does not return an accepted hint                |
-| `UnknownInjectionScopeError`           | `soupape.scope.unknown`                         | A registration carries a scope the injector does not know            |
 
 ## License
 

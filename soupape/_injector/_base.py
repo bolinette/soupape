@@ -352,6 +352,11 @@ class BaseInjector(Injector):
         fallbacks: Sequence[FallbackResolver],
     ) -> Any:
         fwrap = cast(FWrap[..., Any], callable) if isinstance(callable, FWrap) else wrap_func(callable)
+        if isinstance(fwrap.func, type):
+            raise TypeError(
+                f"call() takes a function, not the class '{fwrap.func.__qualname__}'; "
+                "register the class and require it instead"
+            )
         return self._call(fwrap, positional_args, named_args, origin, circular_guard, fallbacks)
 
 
